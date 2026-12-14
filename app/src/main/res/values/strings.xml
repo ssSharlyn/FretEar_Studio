@@ -1,0 +1,64 @@
+<resources>
+    <string name="app_name">FretEar Studio</string>
+
+    <!-- Training Modes -->
+    <string name="mode_explore">探索</string>
+    <string name="mode_note_id">认音</string>
+    <string name="mode_find_pos">找把位</string>
+    <string name="mode_ear_train">练耳</string>
+
+    <!-- Top Controls -->
+    <string name="position_lock_desc">切换或锁定指板把位</string>
+    <string name="scale_diatonic">自然大调</string>
+    <string name="scale_chromatic">12半音阶</string>
+    <string name="label_note_name">音名</string>
+    <string name="label_jianpu">简谱</string>
+    <string name="label_both">双显</string>
+    <string name="label_finger">指法1-4</string>
+    <string name="heatmap_label">热力图</string>
+    <string name="stats_button_desc">练习统计与重置</string>
+
+    <!-- Position Names -->
+    <string name="pos_open">开放 0-3</string>
+    <string name="pos_mi">Mi型 0-3</string>
+    <string name="pos_sol">Sol型 2-5</string>
+    <string name="pos_la">La型 4-8</string>
+    <string name="pos_si">Si型 7-10</string>
+    <string name="pos_re">Re型 8-13</string>
+    <string name="pos_full">全指板</string>
+
+    <!-- Explore Mode Controls -->
+    <string name="chord_none">无和弦</string>
+    <string name="scale_play">顺阶播放</string>
+    <string name="scale_pause">暂停</string>
+    <string name="tap_fret_hint">点按指板发声</string>
+
+    <!-- Quiz & Feedback -->
+    <string name="combo_prefix">连击</string>
+    <string name="best_combo_label">最高连击</string>
+    <string name="next_question">下一题</string>
+    <string name="find_scope_string">指定弦</string>
+    <string name="find_scope_global">全局把位</string>
+    <string name="replay_target">重听目标音</string>
+    <string name="replay_reference">重听基准音</string>
+    <string name="ear_ref_single">单音C4</string>
+    <string name="ear_ref_chord">C和弦扫弦</string>
+    <string name="ear_octave_ignore">忽略八度</string>
+    <string name="ear_octave_exact">精确八度</string>
+
+    <!-- Stats Dialog -->
+    <string name="stats_dialog_title">指板熟练度与训练统计</string>
+    <string name="stats_total_attempts">累计作答</string>
+    <string name="stats_accuracy">综合正确率</string>
+    <string name="stats_avg_time">平均反应</string>
+    <string name="stats_weak_spots">高频薄弱点</string>
+    <string name="stats_no_weak_spots">暂无薄弱记录，继续练习解锁热力图！</string>
+    <string name="stats_audio_source_sample">音源：真实钢弦采样 (SoundPool)</string>
+    <string name="stats_audio_source_synth">音源：高精度 Karplus-Strong 物理建模合成</string>
+    <string name="stats_reset_button">重置统计数据</string>
+    <string name="stats_close_button">关闭</string>
+    <string name="reset_confirm_title">确认重置统计数据？</string>
+    <string name="reset_confirm_body">将清空所有 6×16 指板坐标的答题权重、热力图熟练度与最高连击记录，此操作不可撤销。</string>
+    <string name="reset_confirm_yes">确认重置</string>
+    <string name="reset_confirm_cancel">取消</string>
+</resources>

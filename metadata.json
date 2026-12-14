@@ -1,0 +1,6 @@
+{
+  "name": "FretEar Studio",
+  "description": "吉他指板音感与把位训练室 — 拟真民谣木吉他指板、CAGED 五大把位指型、和弦内音透视与视唱练耳",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
