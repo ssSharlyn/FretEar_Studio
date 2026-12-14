@@ -36,7 +36,13 @@ data class NoteInfo(
     val isDiatonic: Boolean,
     val isTonic: Boolean,
     val frequencyHz: Double
-)
+) {
+    /**
+     * Standard Jianpu octave offset relative to middle C4..B4 (0 = middle octave,
+     * +1 = one dot above, -1 = one dot below, -2 = two dots below).
+     */
+    val jianpuOctaveShift: Int get() = octave - 4
+}
 
 enum class TrainingMode(val label: String) {
     EXPLORE("探索"),

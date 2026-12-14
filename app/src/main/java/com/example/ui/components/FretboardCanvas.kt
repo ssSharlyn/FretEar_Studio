@@ -383,6 +383,18 @@ private fun FretNumberScrubberRail(
     }
 }
 
+private sealed interface MarkerContent {
+    data class Plain(val text: String) : MarkerContent
+    data class NoteWithOctave(val letter: String, val octave: Int) : MarkerContent
+    data class JianpuWithDots(val jianpu: String, val octaveShift: Int) : MarkerContent
+    data class DualNoteAndJianpu(
+        val letter: String,
+        val octave: Int,
+        val jianpu: String,
+        val octaveShift: Int
+    ) : MarkerContent
+}
+
 private class FretboardPaints(density: Float) {
     val primaryDark = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
@@ -396,29 +408,53 @@ private class FretboardPaints(density: Float) {
         color = Color.White.toArgb()
         textSize = 13.5f * density
     }
+    val primarySubDark = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.LEFT
+        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        color = TonicTextDark.copy(alpha = 0.78f).toArgb()
+        textSize = 8.4f * density
+    }
+    val primarySubLight = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.LEFT
+        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        color = Color.White.copy(alpha = 0.78f).toArgb()
+        textSize = 8.4f * density
+    }
     val dualTopDark = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        textAlign = Paint.Align.CENTER
+        textAlign = Paint.Align.LEFT
         typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         color = TonicTextDark.toArgb()
-        textSize = 11.5f * density
+        textSize = 10.8f * density
     }
     val dualTopLight = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        textAlign = Paint.Align.CENTER
+        textAlign = Paint.Align.LEFT
         typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         color = Color.White.toArgb()
-        textSize = 11.5f * density
+        textSize = 10.8f * density
+    }
+    val dualSubDark = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.LEFT
+        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        color = TonicTextDark.copy(alpha = 0.72f).toArgb()
+        textSize = 7.2f * density
+    }
+    val dualSubLight = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.LEFT
+        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        color = Color.White.copy(alpha = 0.72f).toArgb()
+        textSize = 7.2f * density
     }
     val dualBottomDark = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
-        color = TonicTextDark.copy(alpha = 0.85f).toArgb()
-        textSize = 9.8f * density
+        color = Color(0xFF451A03).toArgb()
+        textSize = 9.4f * density
     }
     val dualBottomLight = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
-        color = Color(0xFFE0F2FE).toArgb()
-        textSize = 9.8f * density
+        color = Color(0xFFBAE6FD).toArgb()
+        textSize = 9.4f * density
     }
     val stringBadge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.LEFT
@@ -769,7 +805,21 @@ private fun DrawScope.drawAcousticFretboard(
                 val isRecentlyPressed = state.lastPressedCoord == coord &&
                     (nowMs - state.lastPressedTimeMs) in 0..420L
 
-                val (line1, line2) = GuitarTheory.formatMarkerLabel(noteInfo, finger, state.labelMode)
+                val markerContent = when (state.labelMode) {
+                    LabelMode.NOTE_NAME ->
+                        MarkerContent.NoteWithOctave(noteInfo.noteName, noteInfo.octave)
+                    LabelMode.JIANPU ->
+                        MarkerContent.JianpuWithDots(noteInfo.jianpu, noteInfo.jianpuOctaveShift)
+                    LabelMode.BOTH ->
+                        MarkerContent.DualNoteAndJianpu(
+                            letter = noteInfo.noteName,
+                            octave = noteInfo.octave,
+                            jianpu = noteInfo.jianpu,
+                            octaveShift = noteInfo.jianpuOctaveShift
+                        )
+                    LabelMode.FINGER ->
+                        MarkerContent.Plain(if (finger == 0) "空" else finger.toString())
+                }
 
                 drawNoteMarker(
                     center = center,
@@ -785,8 +835,7 @@ private fun DrawScope.drawAcousticFretboard(
                         else -> ScaleSkyBlue
                     },
                     useDarkText = noteInfo.isTonic,
-                    line1 = line1,
-                    line2 = line2,
+                    content = markerContent,
                     chordRingColor = when {
                         isChordRoot -> ChordRingGold
                         isChordTone -> ChordRingCyan
@@ -807,10 +856,15 @@ private fun DrawScope.drawAcousticFretboard(
                     val isWrong = state.wrongFlashCoord == target
                     val isRevealed = target in state.revealedCorrectCoords
                     val noteInfo = GuitarTheory.noteInfoFor(target, state.rootOffset)
-                    val (l1, l2) = if (isRevealed || isWrong) {
-                        GuitarTheory.formatMarkerLabel(noteInfo, null, LabelMode.BOTH)
+                    val markerContent = if (isRevealed || isWrong) {
+                        MarkerContent.DualNoteAndJianpu(
+                            letter = noteInfo.noteName,
+                            octave = noteInfo.octave,
+                            jianpu = noteInfo.jianpu,
+                            octaveShift = noteInfo.jianpuOctaveShift
+                        )
                     } else {
-                        "?" to null
+                        MarkerContent.Plain("?")
                     }
                     drawNoteMarker(
                         center = center,
@@ -826,8 +880,7 @@ private fun DrawScope.drawAcousticFretboard(
                             else -> TonicAmberGlow
                         },
                         useDarkText = !isWrong && !isRevealed,
-                        line1 = l1,
-                        line2 = l2,
+                        content = markerContent,
                         chordRingColor = ActivePressWhite.copy(alpha = 0.85f),
                         pulseBoost = true,
                         paints = paints
@@ -856,7 +909,17 @@ private fun DrawScope.drawAcousticFretboard(
                         pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f)
                     )
                 )
-                drawCenteredText(center, noteInfo.noteName, noteInfo.jianpu, useDarkText = false, paints = paints)
+                drawMarkerContent(
+                    center = center,
+                    content = MarkerContent.DualNoteAndJianpu(
+                        letter = noteInfo.noteName,
+                        octave = noteInfo.octave,
+                        jianpu = noteInfo.jianpu,
+                        octaveShift = noteInfo.jianpuOctaveShift
+                    ),
+                    useDarkText = false,
+                    paints = paints
+                )
             }
 
             // Revealed correct coordinates (emerald on right answer, or gold on actual octave/correct reveal)
@@ -873,8 +936,12 @@ private fun DrawScope.drawAcousticFretboard(
                     fillColor = fill,
                     glowColor = fill,
                     useDarkText = isActualTargetHint,
-                    line1 = noteInfo.noteNameWithOctave,
-                    line2 = noteInfo.jianpu,
+                    content = MarkerContent.DualNoteAndJianpu(
+                        letter = noteInfo.noteName,
+                        octave = noteInfo.octave,
+                        jianpu = noteInfo.jianpu,
+                        octaveShift = noteInfo.jianpuOctaveShift
+                    ),
                     chordRingColor = ActivePressWhite.copy(alpha = 0.8f),
                     pulseBoost = true,
                     paints = paints
@@ -893,8 +960,12 @@ private fun DrawScope.drawAcousticFretboard(
                         fillColor = FeedbackCoralRed,
                         glowColor = FeedbackCoralRed,
                         useDarkText = false,
-                        line1 = noteInfo.noteName,
-                        line2 = noteInfo.jianpu,
+                        content = MarkerContent.DualNoteAndJianpu(
+                            letter = noteInfo.noteName,
+                            octave = noteInfo.octave,
+                            jianpu = noteInfo.jianpu,
+                            octaveShift = noteInfo.jianpuOctaveShift
+                        ),
                         chordRingColor = null,
                         pulseBoost = true,
                         paints = paints
@@ -970,8 +1041,7 @@ private fun DrawScope.drawNoteMarker(
     fillColor: Color,
     glowColor: Color,
     useDarkText: Boolean,
-    line1: String,
-    line2: String?,
+    content: MarkerContent,
     chordRingColor: Color?,
     pulseBoost: Boolean,
     paints: FretboardPaints
@@ -1028,28 +1098,146 @@ private fun DrawScope.drawNoteMarker(
         style = Stroke(width = 1.1.dp.toPx())
     )
 
-    drawCenteredText(center, line1, line2, useDarkText, paints)
+    drawMarkerContent(center, content, useDarkText, paints)
 }
 
-private fun DrawScope.drawCenteredText(
+/**
+ * Draws marker typography with zero visual confusion between scientific octaves (e.g. G₃)
+ * and Chinese Jianpu scale numbers (e.g. 5 with octave dot above/below).
+ */
+private fun DrawScope.drawMarkerContent(
     center: Offset,
-    line1: String,
-    line2: String?,
+    content: MarkerContent,
     useDarkText: Boolean,
     paints: FretboardPaints
 ) {
     val canvas = drawContext.canvas.nativeCanvas
-    if (line2 == null) {
-        val paint = if (useDarkText) paints.primaryDark else paints.primaryLight
-        val baselineOffset = -(paint.descent() + paint.ascent()) * 0.5f
-        canvas.drawText(line1, center.x, center.y + baselineOffset, paint)
-    } else {
-        val topPaint = if (useDarkText) paints.dualTopDark else paints.dualTopLight
-        val botPaint = if (useDarkText) paints.dualBottomDark else paints.dualBottomLight
-        val topBase = -(topPaint.descent() + topPaint.ascent()) * 0.5f
-        val botBase = -(botPaint.descent() + botPaint.ascent()) * 0.5f
-        canvas.drawText(line1, center.x, center.y - 4.2.dp.toPx() + topBase, topPaint)
-        canvas.drawText(line2, center.x, center.y + 6.4.dp.toPx() + botBase, botPaint)
+    when (content) {
+        is MarkerContent.Plain -> {
+            val paint = if (useDarkText) paints.primaryDark else paints.primaryLight
+            val baselineOffset = -(paint.descent() + paint.ascent()) * 0.5f
+            canvas.drawText(content.text, center.x, center.y + baselineOffset, paint)
+        }
+
+        is MarkerContent.NoteWithOctave -> {
+            val letterPaint = if (useDarkText) paints.primaryDark else paints.primaryLight
+            val subPaint = if (useDarkText) paints.primarySubDark else paints.primarySubLight
+            val octText = content.octave.toString()
+            val letterW = letterPaint.measureText(content.letter)
+            val subW = subPaint.measureText(octText)
+            val totalW = letterW + subW + 0.5.dp.toPx()
+            val startX = center.x - totalW * 0.5f
+            val baseOffset = -(letterPaint.descent() + letterPaint.ascent()) * 0.5f
+
+            val savedAlign = letterPaint.textAlign
+            letterPaint.textAlign = Paint.Align.LEFT
+            canvas.drawText(content.letter, startX, center.y + baseOffset, letterPaint)
+            letterPaint.textAlign = savedAlign
+
+            // Lowered small subscript octave digit clearly attached to the note letter
+            canvas.drawText(
+                octText,
+                startX + letterW + 0.5.dp.toPx(),
+                center.y + baseOffset + 2.2.dp.toPx(),
+                subPaint
+            )
+        }
+
+        is MarkerContent.JianpuWithDots -> {
+            val paint = if (useDarkText) paints.primaryDark else paints.primaryLight
+            val dotColor = if (useDarkText) TonicTextDark else Color.White
+            val baselineOffset = -(paint.descent() + paint.ascent()) * 0.5f
+            val digitCenterY = when {
+                content.octaveShift > 0 -> center.y + 1.2.dp.toPx()
+                content.octaveShift <= -2 -> center.y - 2.0.dp.toPx()
+                content.octaveShift == -1 -> center.y - 1.2.dp.toPx()
+                else -> center.y
+            }
+            canvas.drawText(content.jianpu, center.x, digitCenterY + baselineOffset, paint)
+            drawJianpuOctaveDots(
+                centerX = center.x,
+                digitCenterY = digitCenterY,
+                octaveShift = content.octaveShift,
+                dotRadius = 1.55.dp.toPx(),
+                verticalOffset = 7.4.dp.toPx(),
+                dotColor = dotColor,
+                compact = false
+            )
+        }
+
+        is MarkerContent.DualNoteAndJianpu -> {
+            // Top line: Note letter + small subscript octave (e.g. G₃)
+            val topPaint = if (useDarkText) paints.dualTopDark else paints.dualTopLight
+            val subPaint = if (useDarkText) paints.dualSubDark else paints.dualSubLight
+            val octText = content.octave.toString()
+            val letterW = topPaint.measureText(content.letter)
+            val subW = subPaint.measureText(octText)
+            val totalTopW = letterW + subW + 0.4.dp.toPx()
+            val topStartX = center.x - totalTopW * 0.5f
+            val topCenterY = center.y - 5.2.dp.toPx()
+            val topBase = -(topPaint.descent() + topPaint.ascent()) * 0.5f
+
+            canvas.drawText(content.letter, topStartX, topCenterY + topBase, topPaint)
+            canvas.drawText(
+                octText,
+                topStartX + letterW + 0.4.dp.toPx(),
+                topCenterY + topBase + 1.6.dp.toPx(),
+                subPaint
+            )
+
+            // Bottom line: Contrasting monospace Jianpu + compact octave dot(s)
+            val botPaint = if (useDarkText) paints.dualBottomDark else paints.dualBottomLight
+            val botDotColor = if (useDarkText) Color(0xFF451A03) else Color(0xFFBAE6FD)
+            val botCenterY = center.y + 5.2.dp.toPx()
+            val botBase = -(botPaint.descent() + botPaint.ascent()) * 0.5f
+            canvas.drawText(content.jianpu, center.x, botCenterY + botBase, botPaint)
+
+            drawJianpuOctaveDots(
+                centerX = center.x,
+                digitCenterY = botCenterY,
+                octaveShift = content.octaveShift,
+                dotRadius = 1.15.dp.toPx(),
+                verticalOffset = 5.4.dp.toPx(),
+                dotColor = botDotColor,
+                compact = true
+            )
+        }
+    }
+}
+
+private fun DrawScope.drawJianpuOctaveDots(
+    centerX: Float,
+    digitCenterY: Float,
+    octaveShift: Int,
+    dotRadius: Float,
+    verticalOffset: Float,
+    dotColor: Color,
+    compact: Boolean
+) {
+    when {
+        octaveShift > 0 -> {
+            // High octave dot above the Jianpu digit
+            val y = if (compact) digitCenterY - verticalOffset + 0.4.dp.toPx() else digitCenterY - verticalOffset
+            drawCircle(color = dotColor, radius = dotRadius, center = Offset(centerX, y))
+        }
+        octaveShift == -1 -> {
+            // Low octave single dot below
+            drawCircle(color = dotColor, radius = dotRadius, center = Offset(centerX, digitCenterY + verticalOffset))
+        }
+        octaveShift <= -2 -> {
+            // Double-low octave (E2..B2): two dots below (compact side-by-side in dual mode, stacked in single mode)
+            if (compact) {
+                val dx = dotRadius * 1.9f
+                val y = digitCenterY + verticalOffset
+                drawCircle(color = dotColor, radius = dotRadius, center = Offset(centerX - dx, y))
+                drawCircle(color = dotColor, radius = dotRadius, center = Offset(centerX + dx, y))
+            } else {
+                val y1 = digitCenterY + verticalOffset - 0.6.dp.toPx()
+                val y2 = y1 + dotRadius * 2.5f
+                drawCircle(color = dotColor, radius = dotRadius, center = Offset(centerX, y1))
+                drawCircle(color = dotColor, radius = dotRadius, center = Offset(centerX, y2))
+            }
+        }
     }
 }
 

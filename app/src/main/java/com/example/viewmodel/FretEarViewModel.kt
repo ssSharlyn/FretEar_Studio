@@ -3,6 +3,7 @@ package com.example.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.audio.AudioSourceMode
 import com.example.audio.GuitarAudioEngine
 import com.example.data.CellStats
 import com.example.data.FretStatsRepository
@@ -83,7 +84,7 @@ data class FretEarUiState(
 
     // Adaptive stats & metadata
     val cellStats: Map<FretCoord, CellStats> = emptyMap(),
-    val isUsingRealSamples: Boolean = false,
+    val audioSourceMode: AudioSourceMode = AudioSourceMode.PHYSICAL_SYNTH,
     val showStatsDialog: Boolean = false
 ) {
     fun toVisualState(): FretboardVisualState = FretboardVisualState(
@@ -146,7 +147,7 @@ class FretEarViewModel(application: Application) : AndroidViewModel(application)
             bestCombo = bestCombo,
             cellStats = stats,
             scrollFocusFret = prefs.position.focusStartFret,
-            isUsingRealSamples = audioEngine.isUsingRealSamples
+            audioSourceMode = audioEngine.audioSourceMode
         )
     }
 

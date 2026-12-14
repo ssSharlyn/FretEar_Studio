@@ -53,8 +53,9 @@
     <string name="stats_avg_time">平均反应</string>
     <string name="stats_weak_spots">高频薄弱点</string>
     <string name="stats_no_weak_spots">暂无薄弱记录，继续练习解锁热力图！</string>
-    <string name="stats_audio_source_sample">音源：真实钢弦采样 (SoundPool)</string>
-    <string name="stats_audio_source_synth">音源：高精度 Karplus-Strong 物理建模合成</string>
+    <string name="stats_audio_source_per_string">音源：分弦真实钢弦采样 (SoundPool)</string>
+    <string name="stats_audio_source_sample">音源：13音真实钢弦采样 (SoundPool)</string>
+    <string name="stats_audio_source_synth">音源：分弦分把位 Karplus-Strong 物理建模合成</string>
     <string name="stats_reset_button">重置统计数据</string>
     <string name="stats_close_button">关闭</string>
     <string name="reset_confirm_title">确认重置统计数据？</string>

@@ -63,6 +63,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.audio.AudioSourceMode
 import com.example.model.ChordOverlay
 import com.example.model.FretboardPosition
 import com.example.model.GuitarTheory
@@ -871,10 +872,13 @@ fun StatsSummaryDialog(
 
                 // Audio source transparency indicator
                 Text(
-                    text = if (state.isUsingRealSamples) {
-                        stringResource(R.string.stats_audio_source_sample)
-                    } else {
-                        stringResource(R.string.stats_audio_source_synth)
+                    text = when (state.audioSourceMode) {
+                        AudioSourceMode.PER_STRING_SAMPLES ->
+                            stringResource(R.string.stats_audio_source_per_string)
+                        AudioSourceMode.SHARED_SAMPLES ->
+                            stringResource(R.string.stats_audio_source_sample)
+                        AudioSourceMode.PHYSICAL_SYNTH ->
+                            stringResource(R.string.stats_audio_source_synth)
                     },
                     style = MaterialTheme.typography.bodySmall.copy(color = StudioTextSecondary)
                 )
